@@ -32,7 +32,7 @@ const safe_ = v => typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : (v ==
 function row_(name, o) {
   const now = new Date(), json = JSON.stringify(o), parts = [];
   for (let i = 0; i < json.length; i += 45000) parts.push('|' + json.substr(i, 45000));
-  const head = name === 'led' ? [o.id, now, o.date, o.doc, ITEMS[+String(o.i).slice(1)], o.f, o.t, o.q, o.by, o.void ? 'ลบ' : '']
+  const head = name === 'led' ? [o.id, now, o.date, o.doc, (ITEMS[+String(o.i).slice(1)] || o.i), o.f, o.t, o.q, o.by, o.void ? 'ลบ' : '']
     : name === 'docs' ? [o.id, now, o.no, o.type, o.date, o.by, o.n, o.void ? 'ลบ' : ''] : [o.id, now];
   return head.map(safe_).concat(parts);
 }
