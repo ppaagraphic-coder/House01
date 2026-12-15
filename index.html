@@ -211,9 +211,10 @@ function openX(a,z,rs){const B=bal();D.xs='';const has=k=>FI().some(i=>B[i.id][k
   const r=rs||(a=='ROOM'?[...want,...O].find(has)||O[0]:want[0]||'R');if(a=='ROOM')f=r;else t=r;
   pick=`<p>ห้องพักส่วนไหน <select style="width:100%" onchange="openX('${a}','${z}',this.value)">${O.map(k=>`<option value="${k}" ${k==r?'selected':''}>${LOC[k]} (${sum(FI().map(i=>B[i.id][k]))} ชิ้น)</option>`).join('')}</select></p>`}
  const I=FI().filter(i=>B[i.id][f]>0);if(!I.length&&!pick)return toast(xn(f)+' ไม่มีผ้าประเภทที่เลือกให้โอน');D.x={f,t,q:{},m:{}};
- modal(`${LOC[f]} → ${LOC[t]}`,`${pick}<p><small>กดที่ตัวเลขแล้วลากขวาเพื่อเพิ่ม ลากซ้ายเพื่อลด</small></p>${I.length?'':'<p class="bad">ส่วนที่เลือกไม่มีผ้า</p>'}${I.map(i=>{const max=B[i.id][f],need=Math.max(0,pv(t,i.id)-B[i.id][t]);D.x.m[i.id]=max;
- return `<div class="it"><div class="n">${i.n}<br><small>มี ${max}${need?` · <button class="s" onclick="xset('${i.id}',${need})">ขาด ${need} เติม</button>`:''}</small></div><button class="s" onclick="xadd('${i.id}',-1)">−</button><div class="dn" id="x${i.id}" data-i="${i.id}">0</div><button class="s" onclick="xadd('${i.id}',1)">+</button></div>`}).join('')}`,'saveX()','ยืนยันโอนผ้า')}
-function xset(i,v){v=Math.max(0,Math.min(D.x.m[i],Math.round(v)));D.x.q[i]=v;$('x'+i).textContent=v}
+ modal(`${LOC[f]} → ${LOC[t]}`,`${pick}<p><small>พิมพ์จำนวนในช่อง หรือกด + / − · ใส่ได้ไม่เกินที่มี</small></p>${I.length?'':'<p class="bad">ส่วนที่เลือกไม่มีผ้า</p>'}${I.map(i=>{const max=B[i.id][f],need=Math.max(0,pv(t,i.id)-B[i.id][t]);D.x.m[i.id]=max;
+ return `<div class="it"><div class="n">${i.n}<br><small>มี ${max}${need?` · <button class="s" onclick="xset('${i.id}',${need})">ขาด ${need} เติม</button>`:''}</small></div><button class="s" onclick="xadd('${i.id}',-1)">−</button><input class="xin" id="x${i.id}" type="number" inputmode="numeric" min="0" max="${max}" placeholder="0" onfocus="this.select()" oninput="xtype('${i.id}',this.value)" style="width:70px;text-align:center;font-size:18px"><button class="s" onclick="xadd('${i.id}',1)">+</button></div>`}).join('')}`,'saveX()','ยืนยันโอนผ้า')}
+function xset(i,v){v=Math.max(0,Math.min(D.x.m[i],Math.round(v)));D.x.q[i]=v;$('x'+i).value=v||''}
+function xtype(i,s){if(s===''){D.x.q[i]=0;return}const v=Math.max(0,Math.min(D.x.m[i],Math.floor(+s||0)));D.x.q[i]=v;if(v!=+s){$('x'+i).value=v;toast('ใส่ได้ไม่เกิน '+D.x.m[i])}}
 const xadd=(i,d)=>xset(i,(D.x.q[i]||0)+d);
 let N=null;
 document.addEventListener('pointerdown',e=>{const d=e.target.closest&&e.target.closest('.dn');if(!d)return;d.setPointerCapture(e.pointerId);N={i:d.dataset.i,x:e.clientX,v:D.x.q[d.dataset.i]||0}});
@@ -581,7 +582,7 @@ ${days.length?`<div class="card"><h3>รายวัน</h3>${dTb(H,dayR,foot(al
 <div class="card"><h3>แยกตามรายการผ้า (ทั้งเดือน)</h3>${dTb(H1,itR,foot(all))}</div>
 <div class="card"><h3>รายละเอียดรายวัน</h3><p>วันที่ <select onchange="D.dd=this.value;go()">${days.map(d=>`<option ${d==dd?'selected':''}>${d}</option>`).join('')}</select></p>${dTb(H1,dR,foot(da))}</div>`:''}`};
 // ===== โครงหน้า / สิทธิ์ (โหมดทดลอง: ตรวจ PIN ในเครื่อง — ใช้งานจริงต้องตรวจฝั่ง Apps Script) =====
-const TB={hk:['collect','put','send','tools','loss','table','hist'],fin:['recv','report','deduct','loss','price','table','hist'],admin:['collect','send','recv','put','report','deduct','loss','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',deduct:'วิเคราะห์หักผ้า',price:'ราคาผ้า',back:'ย้อนหลัง',loss:'หาย/ชำรุด'},R={1111:'hk',2222:'fin',9999:'admin'};
+const TB={hk:['collect','send','recv','put','tools','loss','table','hist'],fin:['recv','report','deduct','loss','price','table','hist'],admin:['collect','send','recv','put','report','deduct','loss','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',deduct:'วิเคราะห์หักผ้า',price:'ราคาผ้า',back:'ย้อนหลัง',loss:'หาย/ชำรุด'},R={1111:'hk',2222:'fin',9999:'admin'};
 async function login(){const p=$('pin').value;let r=R[p];
  if(API){toast('กำลังเข้าสู่ระบบ…');if(busy)await busy;const x=await sync(p);if(!x)return toast('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตหรือ URL');r=x.ok&&x.role}
  if(!r)return toast('PIN ไม่ถูกต้อง');role=r;localStorage.r2=r;localStorage.p2=p;go();if(API)sync()}
