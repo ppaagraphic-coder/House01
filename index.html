@@ -32,22 +32,32 @@ const PF=[32,6,6,4,4,16,16,8,16,2,2,2,2];
 const fillPar=()=>{['F1','F2','F3','F4','F5'].forEach(f=>{if(!G.par[f])G.par[f]=Object.fromEntries(PF.map((v,k)=>['i'+k,v]))});};fillPar();
 // ===== ซิงก์กับ Google Sheet =====
 const noSig=(k,v)=>k=='sig'?undefined:v;
-const save=()=>{try{localStorage.G2=JSON.stringify(G,API?noSig:null);localStorage.Q2=JSON.stringify(Qu)}catch(e){toast('พื้นที่ในเครื่องเต็ม — ต่ออินเทอร์เน็ตแล้วรอส่งข้อมูลให้หมด')}const u=$('qn');if(u)u.textContent=Qu.length?'รอส่ง '+Qu.length:''};
+const save=()=>{try{localStorage.G2=JSON.stringify(G,API?noSig:null);localStorage.Q2=JSON.stringify(Qu)}catch(e){toast('พื้นที่ในเครื่องเต็ม — ต่ออินเทอร์เน็ตแล้วรอส่งข้อมูลให้หมด')}showSync()};
 function push(c,r){if(!API){save();return}Qu.push({c,r:JSON.parse(JSON.stringify(r))});save();clearTimeout(push.t);push.t=setTimeout(()=>sync(),50)}
 function applyOp({c,r}){if(c=='cfg'){if(r.id=='prices')G.prices=r.p;if(r.id=='par')G.par=r.par;return}const k=G[c].findIndex(x=>x.id==r.id);if(k<0)G[c].push(r);else G[c][k]=r}
-let busy=null;
-const sync=pin=>busy||(busy=doSync(pin).finally(()=>busy=null));
+let busy=null,syncErr='';
+// แถบสถานะซิงก์บนหัวจอ (กดเพื่อซิงก์ทันที)
+function syncState(){const n=Qu.length?' · รอส่ง '+Qu.length:'',t=+localStorage.ts||0,d=new Date(t),hm=t?d.toLocaleString('th-TH',{...(d.toDateString()==new Date().toDateString()?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'}):'',last=hm?' · ล่าสุด '+hm:'';
+ if(!API)return['#cbd5da','โหมดทดลอง · เก็บในเครื่องนี้เท่านั้น'];
+ if(busy)return['#9fd3ff','⟳ กำลังซิงก์…'+n];
+ if(navigator.onLine===false)return['#ffb4a9','⚠ ออฟไลน์'+n+last];
+ if(syncErr)return['#ffb4a9','⚠ '+syncErr+n+last];
+ if(Qu.length)return['#ffd27d','● รอส่ง '+Qu.length+last];
+ return t?['#8ee3b5','✓ ซิงก์แล้ว '+hm]:['#ffd27d','ยังไม่ได้ซิงก์']}
+function showSync(){const u=$('qn');if(!u)return;const[c,t]=syncState();u.style.color=c;u.textContent=t}
+async function syncNow(){if(!API)return toast('โหมดทดลอง: ยังไม่ได้ใส่ URL Apps Script จึงไม่ส่งข้อมูลไป Google Sheet');await sync();toast(syncErr?'⚠ '+syncErr+' — ข้อมูลยังอยู่ในเครื่อง':Qu.length?'ยังมีข้อมูลรอส่ง '+Qu.length+' รายการ':'✓ ซิงก์แล้ว')}
+const sync=pin=>{if(!busy){busy=doSync(pin).finally(()=>{busy=null;showSync()});showSync()}return busy};
 async function doSync(pin){const p=pin||localStorage.p2;if(!API||!p)return null;const n=Qu.length;
- try{const x=await(await fetch(API,{method:'POST',body:JSON.stringify({pin:p,ops:Qu.slice(0,n)})})).json();
-  if(!x.ok){if(x.error=='pin'){if(role){role='';localStorage.r2='';go()}}else toast('ซิงก์ไม่สำเร็จ: '+x.error);return x}
+ try{const x=await(await fetch(API,{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined,body:JSON.stringify({pin:p,ops:Qu.slice(0,n)})})).json();
+  if(!x.ok){syncErr=x.error=='pin'?'PIN ใช้ไม่ได้':'ซิงก์ไม่สำเร็จ';if(x.error=='pin'){if(role){role='';localStorage.r2='';go()}}else toast('ซิงก์ไม่สำเร็จ: '+x.error);return x}
   const before=JSON.stringify([G.led,G.docs,G.prices,G.par],noSig),d=x.data;Qu.splice(0,n);
-  G={led:d.led,docs:d.docs,prices:(d.cfg.prices||{}).p||{},par:(d.cfg.par||{}).par||{}};fillPar();Qu.forEach(applyOp);save();
+  G={led:d.led,docs:d.docs,prices:(d.cfg.prices||{}).p||{},par:(d.cfg.par||{}).par||{}};fillPar();Qu.forEach(applyOp);syncErr='';localStorage.ts=Date.now();save();
   if(role&&before!=JSON.stringify([G.led,G.docs,G.prices,G.par],noSig))refresh();
   if(Qu.length)setTimeout(()=>sync(),50);return x}
- catch(e){return null}}
+ catch(e){syncErr='เชื่อมต่อไม่ได้';return null}}
 // วาดหน้าใหม่เฉพาะตอนที่ไม่ได้เซ็น/พิมพ์อยู่
 function refresh(){const a=document.activeElement;if($('md')||(a&&/INPUT|SELECT/.test(a.tagName)))return;Object.keys(D.c).filter(k=>/^[SRT]\|/.test(k)).forEach(k=>delete D.c[k]);go()}
-if(API){setInterval(()=>{if(role)sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role)sync()})}
+if(API){addEventListener('online',()=>{if(role)sync()});addEventListener('offline',showSync);setInterval(()=>{if(role)sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role)sync()})}
 
 function toast(m){const t=$('t');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
 
@@ -436,10 +446,12 @@ async function billCanvas(M){
 // ===== โครงหน้า / สิทธิ์ (โหมดทดลอง: ตรวจ PIN ในเครื่อง — ใช้งานจริงต้องตรวจฝั่ง Apps Script) =====
 const TB={hk:['collect','put','send','tools','table','hist'],fin:['recv','report','price','table','hist'],admin:['collect','send','recv','put','report','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',price:'ราคาผ้า',back:'ย้อนหลัง'},R={1111:'hk',2222:'fin',9999:'admin'};
 async function login(){const p=$('pin').value;let r=R[p];
- if(API){toast('กำลังเข้าสู่ระบบ…');const x=await sync(p);if(!x)return toast('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตหรือ URL');r=x.ok&&x.role}
+ if(API){toast('กำลังเข้าสู่ระบบ…');if(busy)await busy;const x=await sync(p);if(!x)return toast('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตหรือ URL');r=x.ok&&x.role}
  if(!r)return toast('PIN ไม่ถูกต้อง');role=r;localStorage.r2=r;localStorage.p2=p;go();if(API)sync()}
+function logout(){if(API&&Qu.length&&!confirm('ยังมีข้อมูลรอส่ง '+Qu.length+' รายการ\nข้อมูลจะเก็บไว้ในเครื่อง และส่งเมื่อเข้าสู่ระบบครั้งต่อไป\n\nออกจากระบบเลย?'))return;
+ role='';tab='';D={z:'F1',c:{},rf:1,rf2:1};localStorage.removeItem('r2');localStorage.removeItem('p2');go()}
 function go(){mc();if(!role){$('app').innerHTML=`<div class="card" style="max-width:320px;margin:60px auto"><h3>🧺 ผ้าซักโรงแรม v2</h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN" style="width:100%" onkeydown="if(event.key=='Enter')login()"><button class="p" onclick="login()">เข้าสู่ระบบ</button>${API?'':'<p><small>ทดลอง: 1111 แม่บ้าน · 2222 การเงิน · 9999 แอดมิน</small></p>'}</div>`;return}
  const t=TB[role];if(!t.includes(tab))tab=t[0];
- $('app').innerHTML=`<header><b>🧺 ผ้าซักโรงแรม</b><small id="qn" style="color:#ffd27d">${Qu.length?'รอส่ง '+Qu.length:''}</small><button class="s" onclick="role='';localStorage.r2='';go()">ออก</button></header><nav>${t.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';go()">${TN[k]}</button>`).join('')}</nav>`+V[tab]();ip()}
+ $('app').innerHTML=`<header><b>🧺 ผ้าซักโรงแรม</b><small id="qn" onclick="syncNow()" style="flex:1;text-align:right;margin:0 8px;cursor:pointer"></small><button class="s" onclick="logout()">ออก</button></header><nav>${t.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';go()">${TN[k]}</button>`).join('')}</nav>`+V[tab]();showSync();ip()}
 go();if(role)sync();
 </script></body></html>
