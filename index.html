@@ -25,7 +25,7 @@ const LOC={R:'ห้องพัก (ยังไม่แยกชั้น)',R
 // [ชื่อ, ผ้าตั้งต้นทั้งหมด, อยู่ในห้องพัก] จากตารางสถานะผ้า (ภาพที่ 1)
 const IT=[['ปลอกหมอน ขนาดใหญ่',960,160],['ปลอกผ้านวมใหญ่ (5-6 ฟุต)',180,30],['ผ้าปูที่นอน 5-6 ฟุต',180,30],['ปลอกผ้านวมเล็ก (3.5 ฟุต)',120,20],['ผ้าปูที่นอน 3.5 ฟุต',120,20],['ผ้าเช็ดตัว ใหญ่ (30"x60")',480,80],['ผ้าเช็ดผม',478,80],['ผ้าเช็ดเท้า',240,40],['เสื้อคลุมอาบน้ำ',238,80],['ผ้ารองกันเปื้อนใหญ่',44,30],['ผ้ารองกันเปื้อนเล็ก',34,20],['ไส้ผ้านวมใหญ่',46,30],['ไส้ผ้านวมเล็ก',34,20],['หมอน',1,0],['อื่นๆ',0,0]].map(([n,t,r],i)=>({id:'i'+i,n,t,r})),BASE=IT.length,BASE0=IT.map(i=>({t:i.t,r:i.r})); // BASE0 = ยอดตั้งต้นในโค้ด · แอดมินแก้ทับได้ในแอป (cfg 'base') · รายการตั้งต้น · รายการที่แอดมินเพิ่มเองต่อท้ายใน IT (เก็บใน cfg 'items')
 const $=id=>document.getElementById(id),sum=a=>a.reduce((x,y)=>x+y,0),td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-let G=JSON.parse(localStorage.G2||'{"led":[],"docs":[]}'),role=localStorage.r2||'',tab='',D={z:'F1',c:{},rf:1,rf2:1},Qu=JSON.parse(localStorage.Q2||'[]');
+let G=JSON.parse(localStorage.G2||'{"led":[],"docs":[]}'),role=localStorage.r2||'',tab='',D={z:'F1',c:{},rf:1,rf2:0},Qu=JSON.parse(localStorage.Q2||'[]');
 G.prices=G.prices||{};G.par=G.par||{};G.items=G.items||[];G.base=G.base||{};applyItems(G.items);
 // par ขั้นต่ำเริ่มต้นของ F1-F5 (เรียงตาม IT) = ผ้าเปลี่ยนครบ 8 ห้อง 1 รอบ · แก้ได้ที่แท็บ "ตั้งยอด" ข้อ ③
 const PF=[32,6,6,4,4,16,16,8,16,2,2,2,2];
@@ -124,13 +124,13 @@ ${IT.map(i=>`<div class="it"><div class="n">${i.n}<br><small>${rm?`ในห้�
 <button class="p" onclick="rvCollect()">ตรวจสอบและเซ็น</button></div>`};
 function rvCollect(){const R=IT.filter(i=>CL.some(f=>D.c[f+'|'+i.id]>0));if(!R.length)return toast('ยังไม่ได้กรอกจำนวน');
  const U=CL.filter(f=>R.some(i=>D.c[f+'|'+i.id]>0)),v=(i,f)=>D.c[f+'|'+i.id]||0,T=i=>sum(U.map(f=>v(i,f)));
- const B0=bal(),W=[];if(D.rf&&D.rf2)U.filter(f=>RK[f]).forEach(f=>R.forEach(i=>{const q=v(i,f),b=B0[i.id][f];if(q>b)W.push(ZN(f)+' · '+i.n+': F มี '+b+' แต่ต้องเติมห้อง '+q+' → ต้องดึงจากคลังแม่บ้านเพิ่ม '+(q-b)+' (คลังมี '+B0[i.id].S+')')}));
- const WARN=W.length?`<p class="bad">⚠ F ไม่พอ — ตรวจว่าได้ดึงผ้าจากคลังมาเติมจริงแล้ว:<br>${W.map(esc).join('<br>')}</p>`:'';
+ const B0=bal(),W=[];if(D.rf)U.filter(f=>RK[f]).forEach(f=>R.forEach(i=>{const q=v(i,f),b=B0[i.id][f];if(q>b)W.push(ZN(f)+' · '+i.n+': F มี '+b+' แต่ต้องเติมห้อง '+q+(D.rf2?' → ต้องดึงจากคลังแม่บ้านเพิ่ม '+(q-b)+' (คลังมี '+B0[i.id].S+')':' → ผ้าไม่พอ ต้องโอนผ้าเข้า F ก่อน (ขาด '+(q-b)+')'))}));
+ const WARN=W.length?`<p class="bad">⚠ F ไม่พอ:<br>${W.map(esc).join('<br>')}</p>`:'';
  modal('ตรวจสอบการเก็บผ้า',`<p>วันที่ ${D.dt||td()} · ${D.rf?'เติมห้อง/พี่ดาวให้เต็ม'+(D.rf2?' · เติม F จากคลังแม่บ้าน':' · ไม่เติม F จากคลัง'):'ไม่เติมผ้า'}</p>`+tbl(['#','รายการ',...U.map(f=>ZN(f)),'รวม'],R.map((i,k)=>[k+1,i.n,...U.map(f=>v(i,f)||''),T(i)]),['','รวม',...U.map(f=>sum(R.map(i=>v(i,f)))),sum(R.map(T))])+(ntList(D.nt).length?`<p><b>หมายเหตุ</b><br>${ntList(D.nt).map(esc).join('<br>')}</p>`:'')+WARN+pad('sa','หัวหน้าแม่บ้าน'),'saveCollect()','ยืนยันและบันทึก + แชร์ PDF')}
 function saveCollect(){const a=sg('sa','หัวหน้าแม่บ้าน');if(!a)return;const mv=[];
  CL.forEach(f=>IT.forEach(i=>{const q=D.c[f+'|'+i.id]||0;if(q<=0)return;const r=RK[f];
   if(r){mv.push([i.id,r,'Q',q]);if(D.rf){mv.push([i.id,f,r,q]);if(D.rf2)mv.push([i.id,'S',f,q])}}
-  else{mv.push([i.id,f,'Q',q]);if(D.rf)mv.push([i.id,'S',f,q])}}));
+  else{mv.push([i.id,f,'Q',q]);if(D.rf&&D.rf2)mv.push([i.id,'S',f,q])}}));
  const no=post('collect',D.dt||td(),a.n,mv,{a,nt:{...D.nt}});if(no){D.nt={};CL.forEach(f=>IT.forEach(i=>delete D.c[f+'|'+i.id]));toast('✓ บันทึก '+no);go();shareDoc(no)}}
 
 // ===== 2) ส่งซัก: รอส่งซัก → ที่ร้านซัก (ส่งได้ไม่เกินยอดรอส่ง) =====
@@ -586,7 +586,7 @@ async function login(){const p=$('pin').value;let r=R[p];
  if(API){toast('กำลังเข้าสู่ระบบ…');if(busy)await busy;const x=await sync(p);if(!x)return toast('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตหรือ URL');r=x.ok&&x.role}
  if(!r)return toast('PIN ไม่ถูกต้อง');role=r;localStorage.r2=r;localStorage.p2=p;go();if(API)sync()}
 function logout(){if(API&&Qu.length&&!confirm('ยังมีข้อมูลรอส่ง '+Qu.length+' รายการ\nข้อมูลจะเก็บไว้ในเครื่อง และส่งเมื่อเข้าสู่ระบบครั้งต่อไป\n\nออกจากระบบเลย?'))return;
- role='';tab='';D={z:'F1',c:{},rf:1,rf2:1};localStorage.removeItem('r2');localStorage.removeItem('p2');go()}
+ role='';tab='';D={z:'F1',c:{},rf:1,rf2:0};localStorage.removeItem('r2');localStorage.removeItem('p2');go()}
 function go(){mc();if(!role){$('app').innerHTML=`<div class="card" style="max-width:320px;margin:60px auto"><h3>🧺 ผ้าซักโรงแรม v2</h3><input id="pin" type="password" inputmode="numeric" placeholder="PIN" style="width:100%" onkeydown="if(event.key=='Enter')login()"><button class="p" onclick="login()">เข้าสู่ระบบ</button>${API?'':'<p><small>ทดลอง: 1111 แม่บ้าน · 2222 การเงิน · 9999 แอดมิน</small></p>'}</div>`;return}
  const t=TB[role];if(!t.includes(tab))tab=t[0];
  $('app').innerHTML=`<header><b>🧺 ผ้าซักโรงแรม</b><small id="qn" onclick="syncNow()" style="flex:1;text-align:right;margin:0 8px;cursor:pointer"></small><button class="s" onclick="logout()">ออก</button></header><nav>${t.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';go()">${TN[k]}</button>`).join('')}</nav>`+V[tab]();showSync();ip()}
