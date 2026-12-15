@@ -17,16 +17,16 @@ td.w{white-space:normal;min-width:110px}td .stp{justify-content:center}td .stp b
 .md{position:fixed;inset:0;background:#0007;z-index:30;overflow:auto;padding:12px}.mb{background:#fff;border-radius:12px;padding:14px;max-width:640px;margin:0 auto}.mb h3{margin:0}
 .pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.pc{background:#e8f3f0;border:2px solid transparent;border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pc b{font-size:28px}.pc.sel,.pc.over{border-color:#0e7c66;background:#cdeae2}.pc.ghost{position:fixed;width:140px;z-index:60;pointer-events:none;box-shadow:0 10px 24px #0005;transform:rotate(-3deg)}.dn{width:72px;height:44px;line-height:44px;text-align:center;font-size:20px;font-weight:700;border-radius:10px;background:#e5e8eb;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 </style></head><body><div id="app"></div><div id="t"></div><script>
-const API='https://script.google.com/macros/s/AKfycbwWxksdV5-LAjHRfhToXX7iD4ldQ57zb7lxrALiVk5-F48of5Y-0q_uxsmve8y36HOk/exec'; // วาง URL Apps Script Web App ที่นี่ (ว่าง = โหมดทดลอง เก็บในเครื่อง)
+const API=''; // วาง URL Apps Script Web App ที่นี่ (ว่าง = โหมดทดลอง เก็บในเครื่อง)
 // ตำแหน่งผ้า: ผ้าทุกชิ้นอยู่ที่ใดที่หนึ่งเสมอ (ผังภาพที่ 6)
 const LOC={R:'ห้องพัก (ยังไม่แยกชั้น)',R1:'ห้องพัก ชั้น 1 (8 ห้อง)',R2:'ห้องพัก ชั้น 2 (8 ห้อง)',R3:'ห้องพัก ชั้น 3 (8 ห้อง)',R4:'ห้องพัก ชั้น 4 (8 ห้อง)',R5:'ห้องพัก ชั้น 5 (8 ห้อง)',RP:'ห้องพัก Pool',F1:'F1 ที่เก็บชั้น 1',F2:'F2 ที่เก็บชั้น 2',F3:'F3 ที่เก็บชั้น 3',F4:'F4 ที่เก็บชั้น 4',F5:'F5 ที่เก็บชั้น 5',P:'ที่เก็บ Pool',D:'พี่ดาว',Q:'รอส่งซัก',W:'ที่ร้านซัก',V:'รับจากร้าน (รอเก็บเข้าคลัง)',S:'คลังแม่บ้าน',L:'หาย/ตัดออก'},
  KS=Object.keys(LOC),FL=['F1','F2','F3','F4','F5','P'],CL=[...FL,'D'],RN={F1:8,F2:8,F3:8,F4:8,F5:8},RK={F1:'R1',F2:'R2',F3:'R3',F4:'R4',F5:'R5',P:'RP'},RZ=Object.fromEntries(Object.entries(RK).map(([a,b])=>[b,a])),zoneOf=f=>RZ[f]||f,
  ZN=f=>({F1:'ชั้น 1',F2:'ชั้น 2',F3:'ชั้น 3',F4:'ชั้น 4',F5:'ชั้น 5',P:'Pool',D:'พี่ดาว'}[f]||LOC[f]);
 // [ชื่อ, ผ้าตั้งต้นทั้งหมด, อยู่ในห้องพัก] จากตารางสถานะผ้า (ภาพที่ 1)
-const IT=[['ปลอกหมอน ขนาดใหญ่',960,160],['ปลอกผ้านวมใหญ่ (5-6 ฟุต)',180,30],['ผ้าปูที่นอน 5-6 ฟุต',180,30],['ปลอกผ้านวมเล็ก (3.5 ฟุต)',120,20],['ผ้าปูที่นอน 3.5 ฟุต',120,20],['ผ้าเช็ดตัว ใหญ่ (30"x60")',480,80],['ผ้าเช็ดผม',478,80],['ผ้าเช็ดเท้า',240,40],['เสื้อคลุมอาบน้ำ',238,80],['ผ้ารองกันเปื้อนใหญ่',44,30],['ผ้ารองกันเปื้อนเล็ก',34,20],['ไส้ผ้านวมใหญ่',46,30],['ไส้ผ้านวมเล็ก',34,20],['หมอน',1,0],['อื่นๆ',0,0]].map(([n,t,r],i)=>({id:'i'+i,n,t,r})),BASE=IT.length; // รายการตั้งต้น · รายการที่แอดมินเพิ่มเองต่อท้ายใน IT (เก็บใน cfg 'items')
+const IT=[['ปลอกหมอน ขนาดใหญ่',960,160],['ปลอกผ้านวมใหญ่ (5-6 ฟุต)',180,30],['ผ้าปูที่นอน 5-6 ฟุต',180,30],['ปลอกผ้านวมเล็ก (3.5 ฟุต)',120,20],['ผ้าปูที่นอน 3.5 ฟุต',120,20],['ผ้าเช็ดตัว ใหญ่ (30"x60")',480,80],['ผ้าเช็ดผม',478,80],['ผ้าเช็ดเท้า',240,40],['เสื้อคลุมอาบน้ำ',238,80],['ผ้ารองกันเปื้อนใหญ่',44,30],['ผ้ารองกันเปื้อนเล็ก',34,20],['ไส้ผ้านวมใหญ่',46,30],['ไส้ผ้านวมเล็ก',34,20],['หมอน',1,0],['อื่นๆ',0,0]].map(([n,t,r],i)=>({id:'i'+i,n,t,r})),BASE=IT.length,BASE0=IT.map(i=>({t:i.t,r:i.r})); // BASE0 = ยอดตั้งต้นในโค้ด · แอดมินแก้ทับได้ในแอป (cfg 'base') · รายการตั้งต้น · รายการที่แอดมินเพิ่มเองต่อท้ายใน IT (เก็บใน cfg 'items')
 const $=id=>document.getElementById(id),sum=a=>a.reduce((x,y)=>x+y,0),td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 let G=JSON.parse(localStorage.G2||'{"led":[],"docs":[]}'),role=localStorage.r2||'',tab='',D={z:'F1',c:{},rf:1,rf2:1},Qu=JSON.parse(localStorage.Q2||'[]');
-G.prices=G.prices||{};G.par=G.par||{};G.items=G.items||[];applyItems(G.items);
+G.prices=G.prices||{};G.par=G.par||{};G.items=G.items||[];G.base=G.base||{};applyItems(G.items);
 // par ขั้นต่ำเริ่มต้นของ F1-F5 (เรียงตาม IT) = ผ้าเปลี่ยนครบ 8 ห้อง 1 รอบ · แก้ได้ที่แท็บ "ตั้งยอด" ข้อ ③
 const PF=[32,6,6,4,4,16,16,8,16,2,2,2,2];
 const fillPar=()=>{['F1','F2','F3','F4','F5'].forEach(f=>{if(!G.par[f])G.par[f]=Object.fromEntries(PF.map((v,k)=>['i'+k,v]))});};fillPar();
@@ -34,7 +34,7 @@ const fillPar=()=>{['F1','F2','F3','F4','F5'].forEach(f=>{if(!G.par[f])G.par[f]=
 const noSig=(k,v)=>k=='sig'?undefined:v;
 const save=()=>{try{localStorage.G2=JSON.stringify(G,API?noSig:null);localStorage.Q2=JSON.stringify(Qu)}catch(e){toast('พื้นที่ในเครื่องเต็ม — ต่ออินเทอร์เน็ตแล้วรอส่งข้อมูลให้หมด')}showSync()};
 function push(c,r){if(!API){save();return}Qu.push({c,r:JSON.parse(JSON.stringify(r))});save();clearTimeout(push.t);push.t=setTimeout(()=>sync(),50)}
-function applyOp({c,r}){if(c=='cfg'){if(r.id=='prices')G.prices=r.p;if(r.id=='par')G.par=r.par;if(r.id=='items'){G.items=r.items;applyItems(G.items)}return}const k=G[c].findIndex(x=>x.id==r.id);if(k<0)G[c].push(r);else G[c][k]=r}
+function applyOp({c,r}){if(c=='cfg'){if(r.id=='prices')G.prices=r.p;if(r.id=='par')G.par=r.par;if(r.id=='items'){G.items=r.items;applyItems(G.items)}if(r.id=='base'){G.base=r.base;applyItems(G.items)}return}const k=G[c].findIndex(x=>x.id==r.id);if(k<0)G[c].push(r);else G[c][k]=r}
 let busy=null,syncErr='';
 // แถบสถานะซิงก์บนหัวจอ (กดเพื่อซิงก์ทันที)
 function syncState(){const n=Qu.length?' · รอส่ง '+Qu.length:'',t=+localStorage.ts||0,d=new Date(t),hm=t?d.toLocaleString('th-TH',{...(d.toDateString()==new Date().toDateString()?{}:{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'}):'',last=hm?' · ล่าสุด '+hm:'';
@@ -50,9 +50,9 @@ const sync=pin=>{if(!busy){busy=doSync(pin).finally(()=>{busy=null;showSync()});
 async function doSync(pin){const p=pin||localStorage.p2;if(!API||!p)return null;const n=Qu.length;
  try{const x=await(await fetch(API,{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined,body:JSON.stringify({pin:p,ops:Qu.slice(0,n)})})).json();
   if(!x.ok){syncErr=x.error=='pin'?'PIN ใช้ไม่ได้':'ซิงก์ไม่สำเร็จ';if(x.error=='pin'){if(role){role='';localStorage.r2='';go()}}else toast('ซิงก์ไม่สำเร็จ: '+x.error);return x}
-  const before=JSON.stringify([G.led,G.docs,G.prices,G.par,G.items],noSig),d=x.data;Qu.splice(0,n);
-  G={led:d.led,docs:d.docs,prices:(d.cfg.prices||{}).p||{},par:(d.cfg.par||{}).par||{},items:(d.cfg.items||{}).items||[]};fillPar();Qu.forEach(applyOp);applyItems(G.items);syncErr='';localStorage.ts=Date.now();save();
-  if(role&&before!=JSON.stringify([G.led,G.docs,G.prices,G.par,G.items],noSig))refresh();
+  const before=JSON.stringify([G.led,G.docs,G.prices,G.par,G.items,G.base],noSig),d=x.data;Qu.splice(0,n);
+  G={led:d.led,docs:d.docs,prices:(d.cfg.prices||{}).p||{},par:(d.cfg.par||{}).par||{},items:(d.cfg.items||{}).items||[],base:(d.cfg.base||{}).base||{}};fillPar();Qu.forEach(applyOp);applyItems(G.items);syncErr='';localStorage.ts=Date.now();save();
+  if(role&&before!=JSON.stringify([G.led,G.docs,G.prices,G.par,G.items,G.base],noSig))refresh();
   if(Qu.length)setTimeout(()=>sync(),50);return x}
  catch(e){syncErr='เชื่อมต่อไม่ได้';return null}}
 // วาดหน้าใหม่เฉพาะตอนที่ไม่ได้เซ็น/พิมพ์อยู่
@@ -242,23 +242,27 @@ function saveOpenW(){const co=$('oco').value.trim()||'ร้านซัก',mv=
  const no=post('send',td(),localStorage.nmsa||'แอดมิน',mv,{co,open:1});if(no){IT.forEach(i=>delete D.c['O|'+i.id]);toast('✓ ยกยอดค้างร้านซัก '+no);go()}}
 
 // ===== เพิ่ม/แก้ไขรายการผ้า (แอดมิน): เก็บเป็นค่าตั้งค่า cfg 'items' · ผ้าที่เพิ่มเริ่มที่คลังแม่บ้าน (จำนวนทั้งหมด − ที่อยู่ในห้อง) =====
-function applyItems(a){IT.length=BASE;(a||[]).forEach(x=>IT.push({id:x.id,n:x.n,t:+x.t||0,r:+x.r||0}))}
+function applyItems(a){IT.length=BASE;IT.forEach((i,k)=>{const o=(G.base||{})[i.id]||BASE0[k];i.t=+o.t||0;i.r=+o.r||0});(a||[]).forEach(x=>IT.push({id:x.id,n:x.n,t:+x.t||0,r:+x.r||0}))}
 const itemSave=()=>{G.items=IT.slice(BASE).map(({id,n,t,r})=>({id,n,t,r}));save();push('cfg',{id:'items',items:G.items,at:new Date().toISOString()})},
  cleanN=s=>String(s||'').replace(/[<>&"'`]/g,'').trim(),nInt=id=>Math.max(0,Math.floor(+$(id).value||0));
 function addItem(){const n=cleanN($('nin').value),t=nInt('nit'),r=nInt('nir');
  if(!n)return toast('กรุณากรอกชื่อรายการผ้า');if(IT.some(i=>i.n.replace(/\s/g,'')==n.replace(/\s/g,'')))return toast('มีรายการชื่อนี้อยู่แล้ว');
  if(r>t)return toast('จำนวนในห้องพักต้องไม่เกินจำนวนทั้งหมด');
  const id='i'+(Math.max(...IT.map(i=>+i.id.slice(1)))+1);IT.push({id,n,t,r});itemSave();toast('✓ เพิ่มรายการผ้า "'+n+'"\nตั้งยอดแต่ละชั้นต่อได้ที่ข้อ ① หรือแตะตัวเลขในแท็บ สถานะผ้า');go()}
-function editItem(id){const i=IT.find(a=>a.id==id);modal('แก้ไขรายการผ้า',`<p>ชื่อ<br><input id="eni" value="${esc(i.n)}" style="width:100%"></p><p>จำนวนทั้งหมด<br><input id="ent" type="number" inputmode="numeric" min="0" value="${i.t}" style="width:120px"></p><p>อยู่ในห้องพัก (ยังไม่แยกชั้น)<br><input id="enr" type="number" inputmode="numeric" min="0" value="${i.r}" style="width:120px"></p><p><small>คลังแม่บ้านปรับตาม = ทั้งหมด − ในห้องพัก · ถ้ายอดที่ไหนจะติดลบจะบันทึกไม่ได้</small></p>`,`saveItemEdit('${id}')`,'บันทึก')}
-function saveItemEdit(id){const i=IT.find(a=>a.id==id),o={...i},n=cleanN($('eni').value),t=nInt('ent'),r=nInt('enr');
+function editItem(id){const i=IT.find(a=>a.id==id);modal('แก้ไขรายการผ้า',`<p>ชื่อ<br><input id="eni" value="${esc(i.n)}" style="width:100%" ${IT.indexOf(i)<BASE?'disabled':''}></p>${IT.indexOf(i)<BASE?`<p><small>ยอดตั้งต้นเดิมในระบบ: ทั้งหมด ${BASE0[IT.indexOf(i)].t} · ในห้องพัก ${BASE0[IT.indexOf(i)].r}</small></p>`:''}<p>จำนวนทั้งหมด<br><input id="ent" type="number" inputmode="numeric" min="0" value="${i.t}" style="width:120px"></p><p>อยู่ในห้องพัก (ยังไม่แยกชั้น)<br><input id="enr" type="number" inputmode="numeric" min="0" value="${i.r}" style="width:120px"></p><p><small>คลังแม่บ้านปรับตาม = ทั้งหมด − ในห้องพัก · ถ้ายอดที่ไหนจะติดลบจะบันทึกไม่ได้</small></p>`,`saveItemEdit('${id}')`,'บันทึก')}
+function saveItemEdit(id){const i=IT.find(a=>a.id==id),k=IT.indexOf(i),bs=k<BASE,o={...i},ob=JSON.stringify(G.base||{}),n=bs?i.n:cleanN($('eni').value),t=nInt('ent'),r=nInt('enr'),neg=()=>Object.values(bal()).some(b=>KS.some(x=>x!='L'&&b[x]<0));
  if(!n)return toast('กรุณากรอกชื่อรายการผ้า');if(IT.some(a=>a!==i&&a.n.replace(/\s/g,'')==n.replace(/\s/g,'')))return toast('มีรายการชื่อนี้อยู่แล้ว');if(r>t)return toast('จำนวนในห้องพักต้องไม่เกินจำนวนทั้งหมด');
- Object.assign(i,{n,t,r});if(Object.values(bal()).some(b=>KS.some(k=>k!='L'&&b[k]<0))){Object.assign(i,o);return toast('แก้ไขไม่ได้ ยอดผ้าจะติดลบที่บางตำแหน่ง')}
- itemSave();toast('✓ แก้ไขรายการผ้าแล้ว');go()}
-const itemCard=()=>{const X=IT.slice(BASE),B=bal();return `<div class="card"><h3>④ เพิ่มรายการผ้า</h3><p><small>เพิ่มชนิดผ้าใหม่ให้ทุกแท็บใช้ร่วมกัน (เก็บ ส่งซัก รับคืน สถานะผ้า PDF) · ผ้าใหม่จะอยู่ที่ "คลังแม่บ้าน" ก่อน แล้วย้ายไปชั้น/F ตามจริงที่ข้อ ① · ลบรายการไม่ได้ เพราะมีประวัติอ้างอิง</small></p>
+ if(bs){const b={...(G.base||{})};if(t==BASE0[k].t&&r==BASE0[k].r)delete b[id];else b[id]={t,r};G.base=b;applyItems(G.items);
+  if(neg()){G.base=JSON.parse(ob);applyItems(G.items);return toast('แก้ไขไม่ได้ ยอดผ้าจะติดลบที่บางตำแหน่ง')}
+  save();push('cfg',{id:'base',base:G.base,at:new Date().toISOString()})}
+ else{Object.assign(i,{n,t,r});if(neg()){Object.assign(i,o);return toast('แก้ไขไม่ได้ ยอดผ้าจะติดลบที่บางตำแหน่ง')}itemSave()}
+ toast('✓ แก้ไขรายการผ้าแล้ว');go()}
+const itemCard=()=>{const X=IT.slice(BASE),B=bal();return `<div class="card"><h3>④ รายการผ้า — เพิ่มใหม่ / แก้ยอดตั้งต้น</h3><p><small>เพิ่มชนิดผ้าใหม่ให้ทุกแท็บใช้ร่วมกัน (เก็บ ส่งซัก รับคืน สถานะผ้า PDF) · ผ้าใหม่จะอยู่ที่ "คลังแม่บ้าน" ก่อน แล้วย้ายไปชั้น/F ตามจริงที่ข้อ ① · ลบรายการไม่ได้ เพราะมีประวัติอ้างอิง</small></p>
 <p>ชื่อรายการ<br><input id="nin" placeholder="เช่น ผ้าม่าน" style="width:100%"></p>
 <p>จำนวนทั้งหมดที่มี<br><input id="nit" type="number" inputmode="numeric" min="0" placeholder="0" style="width:120px"></p>
 <p>อยู่ในห้องพักแล้ว (ยังไม่แยกชั้น)<br><input id="nir" type="number" inputmode="numeric" min="0" placeholder="0" style="width:120px"></p>
 <button class="p" onclick="addItem()">เพิ่มรายการผ้า</button>
+<details style="margin-top:14px"><summary><b>แก้ยอดตั้งต้นของรายการเดิม</b></summary><p><small>ยอดตั้งต้น = จำนวนผ้าทั้งหมดที่มีตอนเริ่มใช้ระบบ · ผ้าในห้องพัก (ยังไม่แยกชั้น) ที่เหลืออยู่ในคลังแม่บ้าน · แก้แล้วยอดคงเหลือทุกที่ปรับตามทันที (ถ้าที่ไหนจะติดลบจะบันทึกไม่ได้) · ถ้าแค่นับผ้าจริงแล้วไม่ตรง ใช้ปรับยอดที่แท็บ สถานะผ้า จะเก็บประวัติได้ดีกว่า</small></p>${IT.slice(0,BASE).map(i=>`<div class="it"><div class="n">${i.n}<br><small>ทั้งหมด ${i.t} · ในห้องพัก ${i.r}${(G.base||{})[i.id]?' · <span class="ok">แก้แล้ว</span>':''}</small></div><button class="s" onclick="editItem('${i.id}')">✏️ แก้ไข</button></div>`).join('')}</details>
 ${X.length?`<p style="margin-top:14px"><b>รายการที่เพิ่มเอง</b></p>${X.map(i=>`<div class="it"><div class="n">${esc(i.n)}<br><small>ทั้งหมด ${i.t} · ในห้องพัก ${i.r} · คลังแม่บ้านตอนนี้ ${B[i.id].S}</small></div><button class="s" onclick="editItem('${i.id}')">✏️ แก้ไข</button></div>`).join('')}`:''}</div>`};
 // ===== จำนวนเต็ม (par) ของห้องพักแต่ละชั้น และF =====
 const pv=(loc,id)=>((G.par||{})[loc]||{})[id]||0;
