@@ -56,7 +56,7 @@ async function doSync(pin){const p=pin||localStorage.p2;if(!API||!p)return null;
   if(Qu.length)setTimeout(()=>sync(),50);return x}
  catch(e){syncErr='เชื่อมต่อไม่ได้';return null}}
 // วาดหน้าใหม่เฉพาะตอนที่ไม่ได้เซ็น/พิมพ์อยู่
-function refresh(){const a=document.activeElement;if($('md')||(a&&/INPUT|SELECT/.test(a.tagName)))return;Object.keys(D.c).filter(k=>/^[SRT]\|/.test(k)).forEach(k=>delete D.c[k]);go()}
+function refresh(){const a=document.activeElement;if($('md')||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return;Object.keys(D.c).filter(k=>/^[SRT]\|/.test(k)).forEach(k=>delete D.c[k]);go()}
 if(API){addEventListener('online',()=>{if(role)sync()});addEventListener('offline',showSync);setInterval(()=>{if(role)sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role)sync()})}
 
 function toast(m){const t=$('t');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
@@ -292,18 +292,38 @@ function hFillS(){const o=hPend();if(!sum(Object.values(o)))return toast('ไม
 function hFillR(){const sw=hSW();if(!sw)return;const o=swOut(sw.no);IT.forEach(i=>D.c['Hr|'+i.id]=o[i.id]||0);go()}
 const hSW=()=>{const O=openSW();return O.find(d=>d.no==D.hsw)||O[0]||null};
 V.back=()=>{const m=D.hs||'c',B=bal(),head=`<div class="card"><h3>คีย์ข้อมูลย้อนหลัง</h3><div class="chips">${[['c','① เก็บผ้า'],['s','② ส่งซัก'],['r','③ รับคืน']].map(([k,n])=>`<button class="chip ${k==m?'on':''}" onclick="D.hs='${k}';go()">${n}</button>`).join('')}</div><p><small>คีย์ตามลำดับ ① → ② → ③ ให้จบทีละรอบ · ไม่ต้องเซ็น (ใบกระดาษเดิมคือหลักฐาน)</small></p>`;
- if(m=='c'){const z=D.hz||'F1';return head+hin('cd','วันที่ตามใบ','date')+hin('cn','หัวหน้าแม่บ้าน (ชื่อตามใบ)')+
+ if(m=='c'){const z=D.hz||'F1';return head+hin('cd','วันที่ตามใบ','date')+hin('cn','หัวหน้าแม่บ้าน (ชื่อตามใบ)')+hPasteBox('c')+
   `<div class="chips">${CL.map(f=>`<button class="chip ${f==z?'on':''}" onclick="D.hz='${f}';go()">${ZN(f)}${fz('Hc|'+f)?' ('+fz('Hc|'+f)+')':''}</button>`).join('')}</div>
 ${IT.map(i=>`<div class="it"><div class="n">${i.n}</div>${stp('Hc|'+z+'|'+i.id,D.c['Hc|'+z+'|'+i.id])}</div>`).join('')}<button class="p" onclick="hSaveC()">บันทึกใบเก็บผ้าย้อนหลัง</button></div>`}
- if(m=='s')return head+hin('sd','วันที่ส่งตามใบ','date')+hin('co','ร้านซัก')+hin('sa','ผู้ส่ง (ชื่อตามใบ)')+hin('sb','ผู้รับของร้าน (ชื่อตามใบ)')+
+ if(m=='s')return head+hin('sd','วันที่ส่งตามใบ','date')+hin('co','ร้านซัก')+hin('sa','ผู้ส่ง (ชื่อตามใบ)')+hin('sb','ผู้รับของร้าน (ชื่อตามใบ)')+hPasteBox('s')+
   `<button class="s" onclick="hFillS()">ดึงยอดจากใบเก็บย้อนหลังที่ยังไม่ส่ง</button>
 ${IT.map(i=>`<div class="it"><div class="n">${i.n}<br><small>รอส่งในระบบ ${B[i.id].Q}</small></div>${stp('Hs|'+i.id,D.c['Hs|'+i.id])}</div>`).join('')}<button class="p" onclick="hSaveS()">บันทึกใบส่งซักย้อนหลัง</button></div>`;
  const sw=hSW();if(!sw)return head+'<p>ยังไม่มีใบส่งซักที่ค้างรับ — คีย์ข้อ ② ก่อน</p></div>';const o=swOut(sw.no);
  return head+`<p>ใบส่งซัก<br><select style="width:100%" onchange="D.hsw=this.value;hclr('Hr|');hclr('Hp|');go()">${openSW().map(d=>`<option value="${d.no}" ${d.no==sw.no?'selected':''}>${d.date} · ${d.no} · ค้าง ${sum(Object.values(swOut(d.no)))}</option>`).join('')}</select></p>`+
-  hin('rd','วันที่รับตามใบ','date')+hin('bill','เลขบิลร้าน')+hin('amt','ยอดตามบิล (บาท)','number')+hin('rb','ผู้ส่งของร้าน (ชื่อตามใบ)')+hin('ra','ผู้ตรวจรับ (ชื่อตามใบ)')+
+  hin('rd','วันที่รับตามใบ','date')+hin('bill','เลขบิลร้าน')+hin('amt','ยอดตามบิล (บาท)','number')+hin('rb','ผู้ส่งของร้าน (ชื่อตามใบ)')+hin('ra','ผู้ตรวจรับ (ชื่อตามใบ)')+hPasteBox('r')+
   `<button class="s" onclick="hFillR()">เติมจำนวนรับ = ยอดค้างทั้งใบ</button>
 <div class="ov"><table style="width:100%"><tr><th>รายการ</th><th>ค้าง</th><th>รับ</th><th>ราคา/ชิ้น</th></tr>${IT.filter(i=>o[i.id]>0).map(i=>`<tr><td class="l w">${i.n}</td><td>${o[i.id]}</td><td>${stp('Hr|'+i.id,D.c['Hr|'+i.id])}</td><td><input type="number" inputmode="decimal" min="0" step="0.5" style="width:64px;text-align:right" value="${D.c['Hp|'+i.id]??G.prices[i.id]??''}" oninput="D.c['Hp|${i.id}']=this.value"></td></tr>`).join('')}</table></div>
 <p><small>ผ้าที่รับจะเข้าคลังแม่บ้านทันที ไม่ต้องกด "เก็บเข้าคลัง"</small></p><button class="p" onclick="hSaveR()">บันทึกใบรับคืนย้อนหลัง</button></div>`};
+// ===== วางข้อมูลทีเดียวจาก Excel/Google Sheet (คีย์ย้อนหลัง): ชื่อผ้า+ตัวเลข หรือเฉพาะตัวเลขเรียงตามรายการผ้า =====
+const nrm=s=>String(s).replace(/\s+/g,'').toLowerCase(),
+ findItem=n=>{const q=nrm(n);if(!q)return null;const e=IT.filter(i=>nrm(i.n)==q);if(e.length==1)return e[0];const f=IT.filter(i=>nrm(i.n).includes(q));return f.length==1?f[0]:null},
+ hPasteBox=m=>`<details style="margin:8px 0"><summary><b>📋 วางข้อมูลทีเดียวจาก Excel / Google Sheet</b></summary><p><small>${{c:'คัดลอกตาราง (ชื่อผ้า + ตัวเลข) มาวาง · คอลัมน์ตัวเลขเรียงเป็น ชั้น 1, ชั้น 2, ชั้น 3, ชั้น 4, ชั้น 5, Pool, พี่ดาว · ถ้ามีตัวเลขคอลัมน์เดียวจะลงที่ชั้นที่เลือกอยู่ด้านล่าง',s:'คัดลอกคอลัมน์จำนวนที่ส่ง (มีชื่อผ้านำหน้าหรือไม่ก็ได้)',r:'คัดลอกคอลัมน์จำนวนที่รับ · คอลัมน์ที่ 2 (ถ้ามี) = ราคา/ชิ้น'}[m]}<br>ไม่มีชื่อผ้า = เรียงตามรายการผ้า ${IT.length} แถว · ช่องว่าง = 0 · วางแล้วตัวเลขจะไปอยู่ในฟอร์มด้านล่าง ตรวจแล้วกดบันทึกอีกครั้ง</small></p><textarea id="pb" rows="6" placeholder="วางที่นี่" style="width:100%;font:inherit;padding:8px;border:1px solid #ccd;border-radius:6px"></textarea><button class="s" onclick="hPaste('${m}')">นำไปกรอกในฟอร์ม</button></details>`;
+function hParse(t){return t.replace(/\s+$/,'').split(/\r?\n/).map(l=>{const num=s=>/^\s*-?\d[\d,]*(\.\d+)?\s*$/.test(s),nv=s=>s.trim()===''?0:+s.replace(/,/g,'')||0;let name='',c=[];
+ if(l.includes('\t')){c=l.split('\t');if(c[0].trim()!==''&&!num(c[0])){name=c[0].trim();c=c.slice(1)}}
+ else{const tk=l.trim().split(/\s+/).filter(Boolean);let k=tk.length;while(k>0&&num(tk[k-1]))k--;name=tk.slice(0,k).join(' ');c=tk.slice(k)}
+ return{name,nums:c.map(x=>num(x)||x.trim()===''?nv(x):null)}})}
+function hPaste(m){const t=($('pb')||{}).value||'';if(!t.trim())return toast('ยังไม่ได้วางข้อมูล');
+ let P=hParse(t);const named=P.some(p=>p.name&&findItem(p.name)),rows=[],bad=[];
+ if(named)P.forEach(p=>{if(!p.name)return;const it=findItem(p.name);if(it)rows.push([it,p.nums]);else if(p.nums.length)bad.push(p.name)});
+ else{P=P.filter(p=>!p.name);if(P.length>IT.length)return toast('ไม่พบชื่อผ้าที่ตรงกับรายการ และจำนวนแถว ('+P.length+') มากกว่ารายการผ้า ('+IT.length+')');P.forEach((p,k)=>rows.push([IT[k],p.nums]))}
+ if(!rows.length)return toast('ไม่พบข้อมูลที่นำเข้าได้'+(bad.length?'\nไม่พบชื่อผ้า: '+bad.join(', '):''));
+ const V0=x=>Math.max(0,Math.round((+x||0)*100)/100),W=Math.max(...rows.map(r=>r[1].length)),f1=D.hz||'F1';let n=0;
+ if(m=='r'&&!hSW())return toast('ยังไม่มีใบส่งซักที่ค้างรับ');
+ rows.forEach(([it,v])=>{
+  if(m=='c'){if(W<=1){if(v[0]!=null){D.c['Hc|'+f1+'|'+it.id]=V0(v[0]);n++}}else CL.forEach((f,j)=>{if(v[j]!=null){D.c['Hc|'+f+'|'+it.id]=V0(v[j]);n++}})}
+  else if(m=='s'){if(v[0]!=null){D.c['Hs|'+it.id]=V0(v[0]);n++}}
+  else{if(v[0]!=null){D.c['Hr|'+it.id]=V0(v[0]);n++}if(v[1]!=null)D.c['Hp|'+it.id]=V0(v[1])}});
+ toast('✓ นำเข้า '+n+' ช่อง จาก '+rows.length+' รายการผ้า'+(m=='c'&&W<=1?' (ลงที่ '+ZN(f1)+')':'')+(bad.length?'\nไม่พบชื่อผ้า (ข้าม): '+bad.join(', '):'')+'\nตรวจตัวเลขแล้วกดบันทึก');go()}
 function hOk(type,date,n,label){if(!date){toast('กรุณาเลือกวันที่ตามใบ');return false}if(date>td()){toast('วันที่ต้องไม่เกินวันนี้');return false}if(!n){toast('ยังไม่ได้กรอกจำนวน');return false}
  const dup=G.docs.filter(d=>d.type==type&&d.date==date&&!d.void);
  return confirm(label+' ย้อนหลัง\nวันที่ '+date+' · รวม '+n+' ชิ้น'+(dup.length?'\n\n⚠ วันนี้มีเอกสารประเภทเดียวกันแล้ว: '+dup.map(d=>d.no).join(', ')+'\nตรวจว่าไม่ได้คีย์ซ้ำ':''))}
