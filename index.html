@@ -555,8 +555,33 @@ async function billCanvas(M){
     if(im){const sc=Math.min(bw/im.width,15/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,(bx+(bw-w)/2)*K,(sy+(15-h)/2)*K,w*K,h*K)}
     ln(bx,sy+15.5,bx+bw,sy+15.5);tx(lb,bx+bw/2,sy+19,3.6,'center');tx('('+(nn||'................')+')',bx+bw/2,sy+24,3.6,'center');tx('วันที่ '+(dd||'............'),bx+bw/2,sy+29,3.6,'center')});
   return c}
+// ===== วิเคราะห์การหักผ้า จากใบเก็บผ้ารายวัน (ดึงตามช่อง F1-F5/Pool/พี่ดาว ที่กรอก) =====
+// ช่อง 0-6 = ยอดที่กรอกเก็บ (CL) · ช่อง 7 = หักจาก F เติมห้อง · ช่อง 8 = หักจากคลังแม่บ้านเติม F/พี่ดาว
+function dedData(m){const docs=G.docs.filter(d=>d.type=='collect'&&!d.del&&!d.void&&d.date.startsWith(m)),dt={},X={};docs.forEach(d=>dt[d.no]=d.date);
+ G.led.forEach(l=>{if(l.void||l.del||!dt[l.doc])return;const d=dt[l.doc];X[d]=X[d]||{};const a=X[d][l.i]=X[d][l.i]||Array(9).fill(0);
+  if(l.t=='Q'){const k=CL.indexOf(zoneOf(l.f));if(k>=0)a[k]+=l.q}
+  else if(RZ[l.t]&&l.f==RZ[l.t])a[7]+=l.q
+  else if(l.f=='S')a[8]+=l.q});return X}
+const dTb=(h,r,f)=>`<div class="ov"><table style="width:100%"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map((x,i)=>`<td class="${i==(a.l||0)&&typeof x=='string'?'l w':''}">${x}</td>`).join('')}</tr>`).join('')}<tr>${f.map((x,i)=>`<td class="${i==0?'l':''}"><b>${x}</b></td>`).join('')}</tr></table></div>`;
+V.deduct=()=>{const m=D.dm||td().slice(0,7),X=dedData(m),days=Object.keys(X).sort(),dd=days.includes(D.dd)?D.dd:days[days.length-1],
+ add=(o)=>{const a=Array(9).fill(0);o.forEach(v=>v.forEach((q,k)=>a[k]+=q));return a},z7=a=>a.slice(0,7).map(q=>q||''),
+ H=['วันที่',...CL.map(ZN),'รวมเก็บ','หักจาก F','หักจากคลัง'],
+ dayR=days.map(d=>{const a=add(Object.values(X[d]));return [d,...z7(a),sum(a.slice(0,7)),a[7]||'',a[8]||'']}),
+ all=add(days.flatMap(d=>Object.values(X[d]))),tot=sum(all.slice(0,7)),
+ A={};days.forEach(d=>Object.entries(X[d]).forEach(([i,v])=>{A[i]=add([A[i]||Array(9).fill(0),v])}));
+ const itR=IT.filter(i=>A[i.id]&&sum(A[i.id])).map(i=>[i.n,...z7(A[i.id]),sum(A[i.id].slice(0,7)),A[i.id][7]||'',A[i.id][8]||'']),
+ dR=dd?IT.filter(i=>X[dd][i.id]&&sum(X[dd][i.id])).map(i=>{const a=X[dd][i.id];return [i.n,...z7(a),sum(a.slice(0,7)),a[7]||'',a[8]||'']}):[],da=dd?add(Object.values(X[dd])):Array(9).fill(0),
+ top=CL.map((f,k)=>[ZN(f),all[k]]).sort((a,b)=>b[1]-a[1])[0],
+ foot=a=>['รวม',...CL.map((f,k)=>a[k]||''),sum(a.slice(0,7)),a[7]||'',a[8]||''],
+ H1=['รายการ',...H.slice(1)];
+ return `<div class="card"><h3>วิเคราะห์การหักผ้า (จากใบเก็บผ้ารายวัน)</h3><p>เดือน <input type="month" value="${m}" onchange="D.dm=this.value;go()"></p>
+<p><small>ยอดแต่ละชั้น = ตัวเลขที่กรอกในช่อง F1/F2/F3/F4/F5/Pool/พี่ดาว ของใบเก็บผ้า · "หักจาก F" = ผ้าที่ F ชั้นนั้นถูกหักไปเติมห้อง · "หักจากคลัง" = ผ้าที่คลังแม่บ้านถูกหักไปเติม F/พี่ดาว · ไม่นับใบที่ลบแล้ว</small></p>
+${days.length?`<p>เก็บ <b>${days.length}</b> วัน · รวม <b>${tot}</b> ชิ้น · เฉลี่ย <b>${(tot/days.length).toFixed(1)}</b> ชิ้น/วัน · หักจาก F <b>${all[7]}</b> · หักจากคลัง <b>${all[8]}</b>${tot?` · เก็บมากสุด <b>${top[0]}</b> (${top[1]} ชิ้น, ${Math.round(top[1]*100/tot)}%)`:''}</p>`:'<p>ไม่มีใบเก็บผ้าในเดือนนี้</p>'}</div>
+${days.length?`<div class="card"><h3>รายวัน</h3>${dTb(H,dayR,foot(all))}</div>
+<div class="card"><h3>แยกตามรายการผ้า (ทั้งเดือน)</h3>${dTb(H1,itR,foot(all))}</div>
+<div class="card"><h3>รายละเอียดรายวัน</h3><p>วันที่ <select onchange="D.dd=this.value;go()">${days.map(d=>`<option ${d==dd?'selected':''}>${d}</option>`).join('')}</select></p>${dTb(H1,dR,foot(da))}</div>`:''}`};
 // ===== โครงหน้า / สิทธิ์ (โหมดทดลอง: ตรวจ PIN ในเครื่อง — ใช้งานจริงต้องตรวจฝั่ง Apps Script) =====
-const TB={hk:['collect','put','send','tools','loss','table','hist'],fin:['recv','report','loss','price','table','hist'],admin:['collect','send','recv','put','report','loss','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',price:'ราคาผ้า',back:'ย้อนหลัง',loss:'หาย/ชำรุด'},R={1111:'hk',2222:'fin',9999:'admin'};
+const TB={hk:['collect','put','send','tools','loss','table','hist'],fin:['recv','report','deduct','loss','price','table','hist'],admin:['collect','send','recv','put','report','deduct','loss','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',deduct:'วิเคราะห์หักผ้า',price:'ราคาผ้า',back:'ย้อนหลัง',loss:'หาย/ชำรุด'},R={1111:'hk',2222:'fin',9999:'admin'};
 async function login(){const p=$('pin').value;let r=R[p];
  if(API){toast('กำลังเข้าสู่ระบบ…');if(busy)await busy;const x=await sync(p);if(!x)return toast('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตหรือ URL');r=x.ok&&x.role}
  if(!r)return toast('PIN ไม่ถูกต้อง');role=r;localStorage.r2=r;localStorage.p2=p;go();if(API)sync()}
