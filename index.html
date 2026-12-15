@@ -6,7 +6,7 @@ header{background:#14323f;color:#fff;padding:10px 12px;display:flex;justify-cont
 nav{display:flex;gap:4px;overflow-x:auto;background:#fff;padding:6px;position:sticky;top:0;z-index:5}
 button{font:inherit;cursor:pointer}nav button{padding:10px 14px;border:0;border-radius:8px;background:#eef1f3;white-space:nowrap}nav .on,.chip.on{background:#14323f;color:#fff}
 .card{background:#fff;margin:10px;padding:12px;border-radius:10px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{border:0;border-radius:18px;padding:7px 14px;background:#e5e8eb;font-weight:700}
-.it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.it .n{flex:1;line-height:1.3}small{color:#667}
+.it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.it .n{flex:1;min-width:0;line-height:1.3}small{color:#667}
 .stp{display:flex;gap:4px}.stp button{width:44px;height:44px;border:1px solid #ccd;background:#fff;border-radius:10px;font-size:22px}.stp input{width:56px;height:44px;text-align:center;font-weight:700;font-size:18px}
 input,select{font:inherit;padding:8px;border:1px solid #ccd;border-radius:6px;max-width:100%}
 .p{width:100%;min-height:48px;margin-top:10px;background:#0e7c66;color:#fff;border:0;border-radius:8px;font-weight:700}.s{background:#fff;border:1px solid #ccd;border-radius:8px;padding:8px 12px}
@@ -114,10 +114,13 @@ const fAlert=B=>{const need={},box=['F1','F2','F3','F4','F5'].map(f=>{const L=IT
  return L.length?`<details><summary><b>${ZN(f)}</b> — ขาด ${L.length} รายการ</summary><ul>${L.join('')}</ul></details>`:''}).join('');
  if(!box)return '';const short=IT.filter(i=>need[i.id]>B[i.id].S).map(i=>`${i.n} (ต้องเติม ${need[i.id]} คลังมี ${B[i.id].S})`);
  return `<div class="card" style="border:2px solid #b42318"><h3 class="bad">⚠ ผ้าสำรองชั้นต่ำกว่าขั้นต่ำ</h3><p><small>แตะชื่อชั้นเพื่อดูรายการ · เติมที่แท็บ "โอนผ้า" (คลังแม่บ้าน → F)</small></p>${box}${short.length?`<p class="bad">คลังแม่บ้านไม่พอ: ${short.join(', ')}</p>`:''}</div>`};
+// เลือกห้องแล้วเติมเลขห้องลงช่องหมายเหตุ (เลือกซ้ำได้หลายห้อง) · เลขห้อง = เลขชั้น + 01..จำนวนห้องใน RN
+const roomSel=(z,id)=>RN[z]?`<select style="width:74px;font-size:14px;padding:4px" onchange="pickRoom(this,'${z}|${id}')"><option value="">ห้อง</option>${Array.from({length:RN[z]},(_,k)=>z.slice(1)+String(k+1).padStart(2,'0')).map(r=>`<option>${r}</option>`).join('')}</select>`:'';
+function pickRoom(sel,k){const inp=sel.nextElementSibling,v=inp.value.trim().replace(/,$/,'');if(!sel.value)return;inp.value=(v?v+', ':'')+'ห้อง '+sel.value+' ';(D.nt=D.nt||{})[k]=inp.value;sel.value='';inp.focus()}
 V.collect=()=>{const B=bal(),z=D.z,rm=RK[z];return fAlert(B)+`<div class="card"><div class="chips">${CL.map(f=>`<button class="chip ${f==z?'on':''}" onclick="D.z='${f}';go()">${ZN(f)}${fz(f)?' ('+fz(f)+')':''}</button>`).join('')}</div>
 <p>วันที่ <input type="date" value="${D.dt||td()}" onchange="D.dt=this.value"></p>
 <p><small>เก็บผ้าจากห้องไปรอส่งซัก → ระบบเติมห้องจาก F ของชั้นนั้น → เติม F จากคลังแม่บ้านให้อัตโนมัติ · กรอกครบทุกชั้นแล้วบันทึกครั้งเดียว · ผ้าต้นทางไม่พอจะบันทึกไม่ได้ (ตั้งยอดเริ่มต้นที่แท็บ "ตั้งยอด")</small></p>
-${IT.map(i=>`<div class="it"><div class="n">${i.n}<br><small>${rm?`ในห้อง ${B[i.id][rm]}${pv(rm,i.id)?'/'+pv(rm,i.id):''} · F ${B[i.id][z]}${pv(z,i.id)?'/'+pv(z,i.id):''}`:`ที่พี่ดาว ${B[i.id][z]}`} · คลังแม่บ้าน ${B[i.id].S}</small><br><input placeholder="หมายเหตุ" style="width:100%;font-size:14px" value="${esc((D.nt||{})[z+'|'+i.id])}" oninput="(D.nt=D.nt||{})['${z}|${i.id}']=this.value"></div>${stp(z+'|'+i.id,D.c[z+'|'+i.id])}</div>`).join('')}
+${IT.map(i=>`<div class="it"><div class="n">${i.n}<br><small>${rm?`ในห้อง ${B[i.id][rm]}${pv(rm,i.id)?'/'+pv(rm,i.id):''} · F ${B[i.id][z]}${pv(z,i.id)?'/'+pv(z,i.id):''}`:`ที่พี่ดาว ${B[i.id][z]}`} · คลังแม่บ้าน ${B[i.id].S}</small><div style="display:flex;gap:4px">${roomSel(z,i.id)}<input placeholder="หมายเหตุ" style="flex:1;min-width:0;font-size:14px" value="${esc((D.nt||{})[z+'|'+i.id])}" oninput="(D.nt=D.nt||{})['${z}|${i.id}']=this.value"></div></div>${stp(z+'|'+i.id,D.c[z+'|'+i.id])}</div>`).join('')}
 <button class="p" onclick="rvCollect()">ตรวจสอบและเซ็น</button></div>`};
 function rvCollect(){const R=IT.filter(i=>CL.some(f=>D.c[f+'|'+i.id]>0));if(!R.length)return toast('ยังไม่ได้กรอกจำนวน');
  const U=CL.filter(f=>R.some(i=>D.c[f+'|'+i.id]>0)),v=(i,f)=>D.c[f+'|'+i.id]||0,T=i=>sum(U.map(f=>v(i,f)));
@@ -285,6 +288,59 @@ function hSaveR(){const sw=hSW();if(!sw)return;const date=hv('rd'),o=swOut(sw.no
  const no=post('recv',date,hv('ra').trim()||'แอดมิน',R.map(i=>[i.id,'W','S',q(i)]),{a:hWho(hv('ra'),date),b:hWho(hv('rb'),date),bill:hv('bill').trim(),billAmt:hv('amt')===''?'':+hv('amt'),pr,ref:sw.no,co:sw.co,dest:'S',hist:1});
  if(no){hclr('Hr|');hclr('Hp|');['rd','bill','amt'].forEach(k=>HF()[k]='');toast('✓ บันทึก '+no);go()}}
 
+// ===== ผ้าหาย/ชำรุด: บันทึกตัดออก + สรุปตามช่วงเวลา (คิดจากทุกรายการที่ย้ายเข้า/ออก "หาย/ตัดออก") =====
+const LF=()=>D.l=D.l||{k:'หาย',f:'',room:'',memo:'',by:localStorage.nmsa||'',d:td(),sw:''},
+ lclr=()=>Object.keys(D.c).filter(k=>k.startsWith('Lo|')).forEach(k=>delete D.c[k]);
+function lossForm(){const F=LF(),B=bal(),src=KS.filter(k=>k!='L'&&IT.some(i=>B[i.id][k]>0));if(!src.includes(F.f))F.f=src.includes('S')?'S':src[0]||'';
+ const z=zoneOf(F.f),O=F.f=='W'?openSW():[],sw=O.find(d=>d.no==F.sw)||O[0];F.sw=sw?sw.no:'';
+ const o=sw?swOut(sw.no):null,I=IT.map(i=>({...i,max:F.f?(o?Math.min(o[i.id]||0,B[i.id].W):B[i.id][F.f]):0})).filter(i=>i.max>0);
+ return `<details id="lossbox" class="card" ${D.lo?'open':''} ontoggle="D.lo=this.open"><summary style="cursor:pointer;font-weight:700;font-size:18px">บันทึกผ้าหาย/ชำรุด</summary>${F.ln?`<p class="ok">🔗 จากหมายเหตุ: ${esc(F.lt)}<br><button class="s" onclick="unlink()">ยกเลิกการเชื่อม</button></p>`:''}<div class="chips">${['หาย','ชำรุด'].map(k=>`<button class="chip ${F.k==k?'on':''}" onclick="LF().k='${k}';go()">${k}</button>`).join('')}</div>
+<p>วันที่<br><input type="date" max="${td()}" value="${F.d}" onchange="LF().d=this.value" style="width:100%"></p>
+<p>พบที่จุดไหน<br><select style="width:100%" onchange="LF().f=this.value;if(!LF().ln)LF().room='';lclr();go()">${src.map(k=>`<option value="${k}" ${k==F.f?'selected':''}>${LOC[k]}</option>`).join('')}</select></p>
+${F.f=='W'?`<p>ใบส่งซัก<br><select style="width:100%" onchange="LF().sw=this.value;lclr();go()">${O.map(d=>`<option value="${d.no}" ${d.no==F.sw?'selected':''}>${d.date} · ${d.no}</option>`).join('')}</select></p>`:''}
+${RN[z]?`<p>ห้อง<br><select style="width:100%" onchange="LF().room=this.value"><option value="">ไม่ระบุ</option>${Array.from({length:RN[z]},(_,k)=>z.slice(1)+String(k+1).padStart(2,'0')).map(r=>`<option ${r==F.room?'selected':''}>${r}</option>`).join('')}</select></p>`:''}
+${I.map(i=>`<div class="it"><div class="n">${i.n}<br><small>มีอยู่ ${i.max}</small></div>${stp('Lo|'+i.id,D.c['Lo|'+i.id])}</div>`).join('')||'<p>ไม่มีผ้าที่จุดนี้</p>'}
+<p>หมายเหตุ<br><input value="${esc(F.memo)}" oninput="LF().memo=this.value" style="width:100%"></p>
+<p>ผู้บันทึก<br><input value="${esc(F.by)}" oninput="LF().by=this.value" style="width:100%"></p>
+<button class="p" onclick="saveLoss()">บันทึกตัดออก</button></details>`}
+function saveLoss(){const F=LF(),by=F.by.trim(),mv=IT.map(i=>[i.id,F.f,'L',D.c['Lo|'+i.id]||0]).filter(m=>m[3]>0),n=sum(mv.map(m=>m[3]));
+ if(!n)return toast('ยังไม่ได้กรอกจำนวน');if(!by)return toast('กรุณากรอกชื่อผู้บันทึก');if(!F.d||F.d>td())return toast('กรุณาเลือกวันที่ (ไม่เกินวันนี้)');
+ if(F.ln){if(noteDoc(F.ln))return toast('หมายเหตุนี้บันทึกตัดออกไปแล้ว');if(!mv.some(m=>m[0]==F.li))return toast('ต้องมีรายการผ้าตรงกับหมายเหตุ หรือกด "ยกเลิกการเชื่อม"')}
+ const x={loss:F.k,room:F.room,memo:F.memo.trim(),...(F.ln?{ln:F.ln}:{})};
+ if(F.f=='W'){const sw=openSW().find(d=>d.no==F.sw);if(!sw)return toast('กรุณาเลือกใบส่งซัก');const o=swOut(sw.no);
+  if(mv.some(m=>m[3]>(o[m[0]]||0)))return toast('จำนวนเกินยอดค้างของใบ '+sw.no);if(F.d<sw.date)return toast('วันที่ต้องไม่ก่อนวันที่ส่ง ('+sw.date+')');x.ref=sw.no}
+ if(!confirm('ตัดผ้า'+F.k+' '+n+' ชิ้น\nจาก '+LOC[F.f]+(F.room?' ห้อง '+F.room:'')+'\n\nยืนยัน?'))return;
+ const no=post('xfer',F.d,by,mv,x);if(no){try{localStorage.nmsa=by}catch(e){}lclr();F.memo='';F.room='';F.ln='';toast('✓ บันทึก '+no);go()}}
+function lossSum(){const from=perFrom(),L=G.led.filter(m=>!m.void&&(m.t=='L')!=(m.f=='L')&&(D.rm?m.date.slice(0,7)==D.rm:m.date>=from)),A={},docs={};
+ L.forEach(m=>{const d=G.docs.find(x=>x.no==m.doc)||{},a=A[m.i]=A[m.i]||{'หาย':0,'ชำรุด':0,x:0,back:0};
+  if(m.t=='L')a[d.loss||'x']+=m.q;else a.back+=m.q;(docs[m.doc]=docs[m.doc]||{d,date:m.date,by:m.by,L:[]}).L.push(m)});
+ const rows=IT.filter(i=>A[i.id]),net=a=>a['หาย']+a['ชำรุด']+a.x-a.back,T=k=>sum(rows.map(i=>A[i.id][k])),list=Object.entries(docs).sort((a,b)=>b[1].date.localeCompare(a[1].date));
+ return `<div class="card"><h3>สรุปผ้าหาย/ชำรุด</h3><p>ย้อนหลัง <select onchange="D.rp=this.value;D.rm='';go()">${PER.map(([v,n])=>`<option value="${v}" ${!D.rm&&v==(D.rp||'m1')?'selected':''}>${n}</option>`).join('')}</select></p><p>หรือเลือกเดือน <input type="month" value="${D.rm||''}" onchange="D.rm=this.value;go()"></p>
+${rows.length?`<p>ตัดออกสุทธิ <b>${sum(rows.map(i=>net(A[i.id])))}</b> ชิ้น</p>`+tbl(['#','รายการ','หาย','ชำรุด','ไม่ระบุ','พบคืน','สุทธิ'],rows.map((i,k)=>{const a=A[i.id];return[k+1,i.n,a['หาย']||'',a['ชำรุด']||'',a.x||'',a.back||'',net(a)]}),['','รวม',T('หาย'),T('ชำรุด'),T('x'),T('back'),sum(rows.map(i=>net(A[i.id])))]):'<p>ไม่มีผ้าหาย/ชำรุดในช่วงนี้</p>'}</div>
+${list.length?`<div class="card"><h3>รายละเอียด</h3>${list.map(([no,{d,date,by,L}])=>`<div class="it"><div class="n"><b>${date}</b> · ${L[0].f=='L'?'พบคืน':d.loss||'ไม่ระบุสาเหตุ'} · ${no}<br><small>${L.map(m=>`${IT.find(i=>i.id==m.i).n} ${m.q} (${m.f=='L'?'คืนเข้า '+LOC[m.t]:'จาก '+LOC[m.f]})`).join(', ')}${d.room?' · ห้อง '+esc(d.room):''}${d.ref?' · ใบส่งซัก '+esc(d.ref):''}${d.ln?' · จากใบเก็บผ้า '+esc(d.ln.split('|')[0]):''}${d.memo?'<br>หมายเหตุ: '+esc(d.memo):''}<br>โดย ${esc(by||'-')}</small>${d.ln?'<br>'+pdfBtn(d.ln.split('|')[0]):''}</div>${role=='admin'?`<button class="s" onclick="delDoc('${no}')">🗑</button>`:''}</div>`).join('')}</div>`:''}`}
+// ปุ่มเปิด/แชร์ PDF ใบเก็บผ้ารายวันของรายการนั้น
+const pdfBtn=no=>`<button class="s" onclick="shareDoc('${no}','open')">📄 ดู PDF</button> <button class="s" onclick="shareDoc('${no}')">📤</button>`;
+// เชื่อมหมายเหตุกับรายการตัดออก: เอกสารตัดออกเก็บรหัสบรรทัดหมายเหตุไว้ใน ln (ลบเอกสารแล้วปุ่มกลับมาเอง)
+const noteDoc=key=>G.docs.find(d=>d.ln==key&&!d.void),
+ noteLink=x=>{const d=noteDoc(x.key);return d?`<br><span class="ok">✓ ตัด${d.loss}แล้ว ${d.n} ชิ้น · ${d.no}</span>`:role=='fin'?'':`<br><button class="s" onclick="linkNote('${x.key}')">🔗 บันทึกหาย/ชำรุด</button>`};
+function linkNote(key){const[no,f,i,k]=key.split('|'),d=G.docs.find(x=>x.no==no),t=(d.nt[f+'|'+i]||'').trim().split(/,\s*(?=ห้อง )/)[+k]||'',m=t.match(/^ห้อง (\d+)\s*(.*)$/),F=LF(),B=bal()[i];
+ const lost=/หาย/.test(t),room=RK[f],src=(lost?[room||f,'Q',f,'S']:['Q',room||f,f,'S']).find(x=>B[x]>0);
+ if(!src)return toast('ไม่มีผ้ารายการนี้ในจุดที่ตัดได้ — เลือกจุดเองในฟอร์มบันทึก');
+ Object.assign(F,{k:lost?'หาย':'ชำรุด',f:src,room:m?m[1]:'',memo:m?m[2]:t,d:td(),ln:key,li:i,lt:d.date+' · '+(m?'ห้อง '+m[1]:ZN(f))+' · '+IT.find(a=>a.id==i).n+' · '+(m?m[2]:t)});
+ lclr();D.c['Lo|'+i]=1;D.lo=true;go();const e=$('lossbox');if(e)e.scrollIntoView()}
+function unlink(){Object.assign(LF(),{ln:'',li:'',lt:'',room:'',memo:''});lclr();go()}
+// สรุปหมายเหตุที่กรอกตอนเก็บผ้า (แยกบรรทัดตามห้อง) ใช้ช่วงเวลาเดียวกับสรุปด้านล่าง
+const NK=/หาย|ตัด|ขาด|ชำรุด/;
+function noteSum(){const from=perFrom(),R=[];
+ G.docs.filter(d=>d.type=='collect'&&!d.void&&d.nt&&(D.rm?d.date.slice(0,7)==D.rm:d.date>=from)).forEach(d=>CL.forEach(f=>IT.forEach(i=>{
+  ((d.nt[f+'|'+i.id]||'').trim().split(/,\s*(?=ห้อง )/)).forEach((t,k)=>{if(!t)return;const m=t.match(/^ห้อง (\d+)\s*(.*)$/);R.push({key:d.no+'|'+f+'|'+i.id+'|'+k,no:d.no,f,i:i.id,date:d.date,by:d.by,room:m?m[1]:'',at:m?'ห้อง '+m[1]:ZN(f),item:i.n,text:m?m[2]:t})})})));
+ const rooms=[...new Set(R.map(x=>x.room).filter(Boolean))].sort(),L=R.filter(x=>(!D.nk||NK.test(x.text))&&(!D.nr||x.room==D.nr)).sort((a,b)=>b.date.localeCompare(a.date)||a.at.localeCompare(b.at));
+ return `<div class="card"><h3>สรุปหมายเหตุจากใบเก็บผ้า</h3><p>ย้อนหลัง <select onchange="D.rp=this.value;D.rm='';go()">${PER.map(([v,n])=>`<option value="${v}" ${!D.rm&&v==(D.rp||'m1')?'selected':''}>${n}</option>`).join('')}</select> หรือเดือน <input type="month" value="${D.rm||''}" onchange="D.rm=this.value;go()"></p>
+<div class="chips"><button class="chip ${D.nk?'':'on'}" onclick="D.nk=0;go()">ทั้งหมด</button><button class="chip ${D.nk?'on':''}" onclick="D.nk=1;go()">เฉพาะหาย/ตัด/ขาด/ชำรุด</button></div>
+<p>ห้อง <select onchange="D.nr=this.value;go()"><option value="">ทุกห้อง</option>${[...new Set([...rooms,D.nr].filter(Boolean))].map(r=>`<option ${r==D.nr?'selected':''}>${r}</option>`).join('')}</select> <b>${L.length}</b> รายการ</p>
+${L.length?`<div class="ov"><table style="width:100%"><tr><th>วันที่</th><th>ห้อง/ชั้น</th><th>รายการผ้า</th><th>หมายเหตุ</th></tr>${L.map(x=>`<tr><td>${x.date}</td><td>${x.at}</td><td class="l w">${x.item}</td><td class="l w">${esc(x.text)||'-'}<br><small>${esc(x.by||'')} · ${x.no}</small><br>${pdfBtn(x.no)}${noteLink(x)}</td></tr>`).join('')}</table></div>`:'<p>ไม่มีหมายเหตุในช่วงนี้</p>'}</div>`}
+V.loss=()=>noteSum()+(role=='fin'?'':lossForm())+lossSum();
+
 const HC=[['collect','เก็บผ้ารายวัน'],['send','ส่งซัก'],['recv','รับคืน'],['put','เก็บเข้าคลัง'],['xfer','โอนผ้า'],['adj','ยกยอด/ปรับยอด']];
 V.hist=()=>{const c=D.hc||'collect',L=G.docs.filter(d=>d.type==c&&!d.del&&(!D.hm||d.date.startsWith(D.hm))).reverse().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,D.hm?500:40),pdf=['collect','send','recv'].includes(c),
  det=d=>(c=='xfer'||c=='adj')?G.led.filter(m=>m.doc==d.no).map(m=>`${IT.find(i=>i.id==m.i).n} ${LOC[m.f]}→${LOC[m.t]} ${m.q}`).join(', '):`${d.n} ชิ้n${d.open?' · ยกยอดเริ่มต้น':''}${d.co?' · '+d.co:''}${d.bill?' · บิล '+d.bill:''}${d.ref?' · อ้างอิง '+d.ref:''}${d.type=='recv'?' · '+baht(sum(rcLines(d).map(l=>l.amt)))+' บาท':''}`.replace('ชิ้n','ชิ้น');
@@ -444,7 +500,7 @@ async function billCanvas(M){
     ln(bx,sy+15.5,bx+bw,sy+15.5);tx(lb,bx+bw/2,sy+19,3.6,'center');tx('('+(nn||'................')+')',bx+bw/2,sy+24,3.6,'center');tx('วันที่ '+(dd||'............'),bx+bw/2,sy+29,3.6,'center')});
   return c}
 // ===== โครงหน้า / สิทธิ์ (โหมดทดลอง: ตรวจ PIN ในเครื่อง — ใช้งานจริงต้องตรวจฝั่ง Apps Script) =====
-const TB={hk:['collect','put','send','tools','table','hist'],fin:['recv','report','price','table','hist'],admin:['collect','send','recv','put','report','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',price:'ราคาผ้า',back:'ย้อนหลัง'},R={1111:'hk',2222:'fin',9999:'admin'};
+const TB={hk:['collect','put','send','tools','loss','table','hist'],fin:['recv','report','loss','price','table','hist'],admin:['collect','send','recv','put','report','loss','price','table','tools','setup','back','hist']},TN={collect:'เก็บผ้า',send:'ส่งซัก',recv:'รับคืน',table:'สถานะผ้า',tools:'โอนผ้า',hist:'เอกสาร',put:'เก็บเข้าคลัง',setup:'ตั้งยอด',report:'รายงาน',price:'ราคาผ้า',back:'ย้อนหลัง',loss:'หาย/ชำรุด'},R={1111:'hk',2222:'fin',9999:'admin'};
 async function login(){const p=$('pin').value;let r=R[p];
  if(API){toast('กำลังเข้าสู่ระบบ…');if(busy)await busy;const x=await sync(p);if(!x)return toast('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตหรือ URL');r=x.ok&&x.role}
  if(!r)return toast('PIN ไม่ถูกต้อง');role=r;localStorage.r2=r;localStorage.p2=p;go();if(API)sync()}
